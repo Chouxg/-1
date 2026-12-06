@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>공유압 기말고사 모의고사</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans KR & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* 부드러운 페이드인 애니메이션 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        /* 모바일 터치 피드백 최적화 */
+        .choice-btn {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .choice-btn:active {
+            transform: scale(0.985);
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col selection:bg-blue-200 selection:text-blue-900">
+
+    <!-- 상단 고정 헤더 -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-3xl mx-auto px-4 py-3 sm:py-4 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+                    유압
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">공유압 기말고사 모의고사</h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">공유압 기말고사 총정리.pdf 기반 (단답형 2 + 객관식 18)</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- HTML 파일 다운로드 버튼 (웹 호스팅/공유용) -->
+                <button id="downloadHtmlBtn" type="button" title="HTML 파일 저장 (웹 배포 및 모바일 공유용)"
+                    class="px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 active:bg-slate-300 rounded-xl border border-slate-200 transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    <span class="hidden md:inline">파일 저장</span>
+                </button>
+
+                <!-- 다시 풀기 버튼 -->
+                <button id="headerRestartBtn" type="button"
+                    class="px-3 py-2 text-xs sm:text-sm font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 active:bg-blue-200 rounded-xl border border-blue-200 transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    <span>랜덤 재시작</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 진행률 바 -->
+        <div id="progressBarContainer" class="w-full bg-slate-200 h-1.5 overflow-hidden">
+            <div id="progressBar" class="bg-blue-600 h-full transition-all duration-300 ease-out" style="width: 0%;"></div>
+        </div>
+    </header>
+
+    <!-- 메인 컨테이너 -->
+    <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-6 sm:py-8">
+
+        <!-- 1. 시작 화면 -->
+        <section id="startScreen" class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-10 text-center animate-fade-in">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 text-blue-700 text-xs sm:text-sm font-bold mb-5 border border-blue-100">
+                <span>100% PDF 핵심 요약본 출제</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3 tracking-tight">
+                공유압 기말고사 모의고사
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base max-w-xl mx-auto mb-8 leading-relaxed">
+                제공된 <strong>「공유압 기말고사 총정리.pdf」</strong>의 내용만 엄선하여 구성했습니다.<br class="hidden sm:inline">
+                응시할 때마다 <strong>20문항의 순서와 객관식 보기 순서가 무작위로 섞입니다.</strong>
+            </p>
+
+            <!-- 시험 구성 요약 카드 -->
+            <div class="grid grid-cols-3 gap-3 sm:gap-4 max-w-lg mx-auto mb-8">
+                <div class="bg-slate-50 rounded-2xl p-3.5 sm:p-4 border border-slate-200/80">
+                    <div class="text-xs text-slate-500 font-medium mb-1">총 문항</div>
+                    <div class="text-lg sm:text-xl font-extrabold text-slate-900">20문항</div>
+                </div>
+                <div class="bg-amber-50/70 rounded-2xl p-3.5 sm:p-4 border border-amber-200/80">
+                    <div class="text-xs text-amber-700 font-medium mb-1">단답형</div>
+                    <div class="text-lg sm:text-xl font-extrabold text-amber-800">2문항</div>
+                </div>
+                <div class="bg-blue-50/70 rounded-2xl p-3.5 sm:p-4 border border-blue-200/80">
+                    <div class="text-xs text-blue-700 font-medium mb-1">객관식</div>
+                    <div class="text-lg sm:text-xl font-extrabold text-blue-800">18문항</div>
+                </div>
+            </div>
+
+            <!-- 풀이 방식 선택 -->
+            <div class="max-w-md mx-auto mb-8 text-left bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2.5">채점 방식 선택</label>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" id="modeInstantBtn"
+                        class="p-3 rounded-xl border-2 border-blue-600 bg-blue-50/80 text-blue-900 font-bold text-xs sm:text-sm text-center transition">
+                        한 문제씩 즉시 채점
+                    </button>
+                    <button type="button" id="modeEndBtn"
+                        class="p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-100 font-bold text-xs sm:text-sm text-center transition">
+                        모두 풀고 일괄 채점
+                    </button>
+                </div>
+            </div>
+
+            <button id="startQuizBtn" type="button"
+                class="w-full sm:w-auto sm:min-w-[260px] px-8 py-4 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-extrabold text-base sm:text-lg rounded-2xl shadow-md shadow-blue-600/20 transition">
+                모의고사 시작하기
+            </button>
+
+            <!-- 외부 링크 접속 안내 배너 -->
+            <div class="mt-8 pt-6 border-t border-slate-100 text-left bg-slate-50/80 rounded-2xl p-4 text-xs text-slate-600 leading-relaxed">
+                <p class="font-bold text-slate-800 mb-1 flex items-center gap-1.5">
+                    <span>📱 모바일(iOS/Android)·PC 어디서나 링크로 접속하는 방법</span>
+                </p>
+                <p>
+                    상단의 <strong>[파일 저장]</strong> 버튼을 눌러 <code class="bg-slate-200/80 px-1.5 py-0.5 rounded text-slate-800">index.html</code> 파일을 다운로드한 뒤,
+                    <strong>Netlify Drop(app.netlify.com/drop)</strong>이나 <strong>GitHub Pages</strong>에 파일을 끌어다 놓으면 즉시 고유 웹 링크(<code class="text-blue-700">https://...</code>)가 생성되어 카톡·메모장 등으로 공유해 모든 기기에서 바로 열 수 있습니다.
+                </p>
+            </div>
+        </section>
+
+        <!-- 2. 퀴즈 진행 화면 -->
+        <section id="quizScreen" class="hidden space-y-5 animate-fade-in">
+            <!-- 상단 상태 표시줄 (문항 번호 + 문항 팔레트 토글) -->
+            <div class="flex items-center justify-between bg-white px-4 py-3 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex items-center gap-2.5">
+                    <span id="questionCounter" class="text-sm sm:text-base font-extrabold text-blue-600">1 / 20</span>
+                    <span id="questionTypeBadge" class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                        객관식
+                    </span>
+                </div>
+                <button id="togglePaletteBtn" type="button"
+                    class="text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5">
+                    <span>문항 목록</span>
+                    <span id="answeredCountBadge" class="bg-slate-700 text-white text-xs px-1.5 py-0.5 rounded-md">0/20</span>
+                </button>
+            </div>
+
+            <!-- 문항 번호 빠른 이동 팔레트 (접이식) -->
+            <div id="questionPalette" class="hidden bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="text-xs font-bold text-slate-500 mb-2.5">문항 번호 선택 (터치하여 이동)</div>
+                <div id="paletteGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-2">
+                    <!-- JS로 동적 생성 -->
+                </div>
+            </div>
+
+            <!-- 문제 카드 -->
+            <div id="questionCard" class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-8">
+                <div class="mb-6">
+                    <span class="inline-block text-xs font-bold text-slate-400 mb-2">QUESTION <span id="qNumDisplay">01</span></span>
+                    <h3 id="questionText" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug break-keep">
+                        <!-- 문제 텍스트 -->
+                    </h3>
+                </div>
+
+                <!-- 객관식 보기 영역 -->
+                <div id="mcqContainer" class="space-y-3">
+                    <!-- JS로 동적 생성 -->
+                </div>
+
+                <!-- 단답형 입력 영역 -->
+                <div id="shortAnswerContainer" class="hidden space-y-3">
+                    <label for="shortAnswerInput" class="block text-xs sm:text-sm font-semibold text-slate-600">
+                        정답을 직접 입력하세요 (띄어쓰기/대소문자 무관)
+                    </label>
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <input type="text" id="shortAnswerInput" autocomplete="off" placeholder="예: 파스칼의 원리"
+                            class="flex-1 px-4 py-3.5 text-base font-medium text-slate-900 bg-slate-50 border-2 border-slate-200 rounded-2xl focus:outline-none focus:border-blue-600 focus:bg-white transition">
+                        <button type="button" id="submitShortAnswerBtn"
+                            class="px-6 py-3.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold text-sm sm:text-base rounded-2xl transition shrink-0">
+                            정답 확인
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 즉시 채점 피드백 박스 -->
+                <div id="instantFeedbackBox" class="hidden mt-6 p-4 sm:p-5 rounded-2xl border animate-fade-in">
+                    <div class="flex items-center gap-2 font-extrabold text-base mb-1.5" id="feedbackTitle">
+                        <!-- 정답 / 오답 표시 -->
+                    </div>
+                    <div id="feedbackCorrectAnswer" class="text-sm font-bold mb-2 hidden"></div>
+                    <p id="feedbackExplanation" class="text-xs sm:text-sm leading-relaxed"></p>
+                </div>
+            </div>
+
+            <!-- 하단 네비게이션 버튼 -->
+            <div class="flex items-center justify-between gap-3 pt-1">
+                <button type="button" id="prevBtn"
+                    class="flex-1 sm:flex-none sm:min-w-[120px] px-5 py-3.5 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 font-bold text-sm sm:text-base rounded-2xl border border-slate-300 disabled:opacity-40 disabled:pointer-events-none transition">
+                    ← 이전 문제
+                </button>
+
+                <button type="button" id="nextBtn"
+                    class="flex-1 sm:flex-none sm:min-w-[140px] px-6 py-3.5 bg-slate-900 hover:bg-slate-800 active:bg-slate-950 text-white font-bold text-sm sm:text-base rounded-2xl shadow-sm transition">
+                    다음 문제 →
+                </button>
+
+                <button type="button" id="finishQuizBtn"
+                    class="hidden flex-1 sm:flex-none sm:min-w-[150px] px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-extrabold text-sm sm:text-base rounded-2xl shadow-md shadow-emerald-600/20 transition">
+                    제출 및 결과 보기
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. 결과 및 오답 노트 화면 -->
+        <section id="resultScreen" class="hidden space-y-6 animate-fade-in">
+            <!-- 점수 요약 카드 -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-10 text-center">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold mb-3 border border-blue-100">
+                    채점 완료
+                </span>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-2">모의고사 최종 결과</h2>
+                <div class="my-5 flex items-baseline justify-center gap-1.5">
+                    <span id="finalScore" class="text-5xl sm:text-6xl font-black text-blue-600">0</span>
+                    <span class="text-xl sm:text-2xl font-bold text-slate-400">/ 100점</span>
+                </div>
+                <p id="scoreSummaryText" class="text-sm sm:text-base font-semibold text-slate-600 mb-7">
+                    총 20문항 중 0문항 정답
+                </p>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button type="button" id="resultRestartBtn"
+                        class="w-full sm:w-auto px-7 py-4 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-extrabold text-base rounded-2xl shadow-md shadow-blue-600/20 transition">
+                        다시 풀기 (문제/보기 랜덤 섞기)
+                    </button>
+                    <button type="button" id="filterWrongBtn"
+                        class="w-full sm:w-auto px-6 py-4 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm sm:text-base rounded-2xl border border-slate-200 transition">
+                        틀린 문제만 보기
+                    </button>
+                </div>
+            </div>
+
+            <!-- 전체 문항 해설 리스트 -->
+            <div class="space-y-4">
+                <div class="flex items-center justify-between px-1">
+                    <h3 id="reviewSectionTitle" class="text-base sm:text-lg font-extrabold text-slate-900">전체 문항 해설 (20문항)</h3>
+                </div>
+                <div id="reviewList" class="space-y-4">
+                    <!-- JS로 동적 생성 -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 커스텀 토스트 / 알림 메시지 박스 (alert() 대체용) -->
+    <div id="toastMessage" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-semibold px-5 py-3 rounded-2xl shadow-lg max-w-[90vw] text-center transition-opacity">
+    </div>
+
+    <script>
+        /**
+         * 공유압 기말고사 총정리.pdf 기반 20문항 원본 데이터
+         * - 단답형 2문항 (type: 'short')
+         * - 객관식 18문항 (type: 'mcq')
+         */
+        const ORIGINAL_QUESTIONS = [
+            // [단답형 2문항]
+            {
+                id: 1,
+                type: 'short',
+                question: "밀폐된 용기 내의 액체에 전해지는 압력은 모든 방향에 동일하며, 용기의 각 면에 직각으로 작용한다는 유체역학적 힘의 배력원리에 해당하는 법칙 또는 원리는 무엇인가? (PDF 10번 항목에서 '단답형 가능성 있음'으로 표시된 원리)",
+                acceptedAnswers: ["파스칼의 원리", "파스칼의원리", "파스칼 원리", "파스칼의 법칙", "파스칼법칙", "파스칼"],
+                displayAnswer: "파스칼의 원리",
+                explanation: "10번 항목: 밀폐된 용기 내의 액체에 전해지는 압력은 모든 방향에 동일하며, 각 면에 직각으로 작용하는 원리는 '파스칼의 원리'입니다."
+            },
+            {
+                id: 2,
+                type: 'short',
+                question: "유로의 단면적을 감소시켜 저항을 발생시키는 교축 방법 중, 단면적을 줄인 길이가 단면치수에 비해 비교적 짧은 경우로 압력강하가 액체의 점도에 그다지 영향을 받지 않는 기구는 무엇인가?",
+                acceptedAnswers: ["오리피스", "orifice"],
+                displayAnswer: "오리피스",
+                explanation: "12번 항목: 오리피스는 단면적을 줄인 길이가 단면치수에 비해 비교적 짧은 경우이며, 압력강하가 액체의 점도에 큰 영향을 받지 않습니다."
+            },
+
+            // [객관식 18문항]
+            {
+                id: 3,
+                type: 'mcq',
+                question: "유압시스템의 구성요소 중 원동기(전기모터, 내연기관 등)의 기계적 에너지를 유체의 압력에너지(유압적 에너지)로 변환시키는 요소는?",
+                correctAnswer: "유압펌프",
+                wrongAnswers: ["유압실린더", "유압모터", "압력릴리프 밸브"],
+                explanation: "1번·13번 항목: 유압펌프는 원동기로부터 기계적 에너지를 공급받아 유압 에너지로 변환시킵니다."
+            },
+            {
+                id: 4,
+                type: 'mcq',
+                question: "유압의 장점에 대한 설명으로 옳지 않은 것은?",
+                correctAnswer: "폐유에 의한 환경 오염 우려가 전혀 없다.",
+                wrongAnswers: [
+                    "소형의 장치로 큰 출력을 얻을 수 있다.",
+                    "기계적 힘에 의하지 않고 힘을 무단 변속할 수 있다.",
+                    "과부하에 대한 안전장치가 간단하며 안전성이 좋다."
+                ],
+                explanation: "3번 항목: 폐유에 의한 주변환경의 오염 우려가 있는 것은 유압의 '단점'에 해당합니다."
+            },
+            {
+                id: 5,
+                type: 'mcq',
+                question: "유압의 단점에 대한 설명으로 옳은 것은?",
+                correctAnswer: "유온의 영향을 받기 쉽고 기름탱크의 용량이 커서 소형화가 어렵다.",
+                wrongAnswers: [
+                    "일의 방향을 변환시키기 어렵다.",
+                    "전동식과 비교하여 관성이 매우 크다.",
+                    "기계식과 비교하여 마찰 및 마모에 대한 윤활성이 떨어진다."
+                ],
+                explanation: "3번 항목: 유압은 유온의 영향을 받기 쉽고 기름탱크 용량이 커서 소형화가 어렵다는 단점이 있습니다."
+            },
+            {
+                id: 6,
+                type: 'mcq',
+                question: "동력의 단위 중 MKS 단위계와 1마력(미터마력)의 값으로 옳게 짝지어진 것은?",
+                correctAnswer: "kgf·m/s, 75 kgf·m/s",
+                wrongAnswers: [
+                    "N·m/s, 75 kgf·m/s",
+                    "kgf·m/s, 100 kgf·m/s",
+                    "Joule/s, 750 kgf·m/s"
+                ],
+                explanation: "4번 항목: 동력의 MKS 단위계는 kgf·m/s이며, 1마력은 75 kgf·m/s입니다. (SI 단위계는 W = Joule/s = N·m/s)"
+            },
+            {
+                id: 7,
+                type: 'mcq',
+                question: "절대압력과 게이지압력의 관계로 옳은 것은?",
+                correctAnswer: "절대압력 = 게이지압력 + 대기압",
+                wrongAnswers: [
+                    "절대압력 = 게이지압력 - 대기압",
+                    "게이지압력 = 절대압력 + 대기압",
+                    "절대압력 = 대기압 - 게이지압력"
+                ],
+                explanation: "6번 항목: 완전진공을 기준으로 한 절대압력은 대기압 기준인 게이지압력에 대기압을 더한 값입니다."
+            },
+            {
+                id: 8,
+                type: 'mcq',
+                question: "압력 단위 Pa(파스칼)의 환산 값으로 옳지 않은 것은?",
+                correctAnswer: "1 bar = 10⁶ Pa",
+                wrongAnswers: [
+                    "1 hPa = 10² Pa",
+                    "1 kPa = 10³ Pa",
+                    "1 MPa = 10⁶ Pa"
+                ],
+                explanation: "7번 항목: 1 bar는 10⁵ Pa이며, 10⁶ Pa은 1 MPa(메가 파스칼)입니다."
+            },
+            {
+                id: 9,
+                type: 'mcq',
+                question: "1기압(atm)에 해당하는 압력 환산 값으로 옳지 않은 것은?",
+                correctAnswer: "10.332 bar",
+                wrongAnswers: [
+                    "760 mmHg",
+                    "1.0332 kgf/cm²",
+                    "10332 mmH₂O(mmAq)"
+                ],
+                explanation: "8번 항목: 1기압(atm) = 760 mmHg = 1.0332 kgf/cm² = 1.013 bar = 10332 mmH₂O = 14.68 psi 입니다."
+            },
+            {
+                id: 10,
+                type: 'mcq',
+                question: "밀폐된 수평 관로 내에서 베르누이의 정리를 적용할 때, 관로의 단면적이 작은 곳에서 나타나는 현상으로 옳은 것은?",
+                correctAnswer: "유체의 속도가 빨라지고 압력은 낮아진다.",
+                wrongAnswers: [
+                    "유체의 속도가 느려지고 압력은 높아진다.",
+                    "유체의 속도와 압력이 모두 높아진다.",
+                    "유체의 속도와 압력이 모두 낮아진다."
+                ],
+                explanation: "9번 항목: 수평 관로에서는 압력수두와 속도수두의 합이 일정하므로, 단면적이 작은 곳에서는 속도가 빨라지고 압력은 낮아집니다."
+            },
+            {
+                id: 11,
+                type: 'mcq',
+                question: "관로 내 흐름에서 층류와 난류의 경계가 되는 이상적 레이놀드 수와 천이구역 레이놀드 수 범위로 옳은 것은?",
+                correctAnswer: "이상적 레이놀드 수: 2320, 천이구역: 1800~2300",
+                wrongAnswers: [
+                    "이상적 레이놀드 수: 1800, 천이구역: 2300~3000",
+                    "이상적 레이놀드 수: 2000, 천이구역: 1000~1500",
+                    "이상적 레이놀드 수: 2320, 천이구역: 2500~4000"
+                ],
+                explanation: "11번 항목: 2320보다 느리면 층류, 빠르면 난류이며 이상적 레이놀드 수는 2320, 천이구역은 1800~2300 범위입니다."
+            },
+            {
+                id: 12,
+                type: 'mcq',
+                question: "유압펌프의 역할에 대한 설명으로 가장 옳은 것은?",
+                correctAnswer: "유체의 흐름을 생성하는 요소이며, 압력은 흐름을 방해하는 저항요소(부하 등)를 만날 때 생성된다.",
+                wrongAnswers: [
+                    "유압펌프 자체가 유압시스템의 최대 압력을 직접 생성한다.",
+                    "유압 에너지를 공급받아 기계적 에너지로 변환하여 직선운동을 한다.",
+                    "유압회로 내 설정 압력 이상으로 올라가지 않도록 차단하는 역할을 한다."
+                ],
+                explanation: "13번 항목: 유압펌프는 유체 흐름을 생성하는 요소이므로 압력을 직접 생성하지 않으며, 압력은 부하·밸브·배관 등의 저항요소를 만날 때 생성됩니다."
+            },
+            {
+                id: 13,
+                type: 'mcq',
+                question: "가변용량형 유압펌프의 종류에 해당하지 않는 것은?",
+                correctAnswer: "고정 실린더형 레이디얼 피스톤 펌프",
+                wrongAnswers: [
+                    "가변용량형 베인펌프(비평형 베인펌프)",
+                    "회전 실린더형 레이디얼 피스톤 펌프",
+                    "사축식 및 사판식 엑시얼 피스톤 펌프"
+                ],
+                explanation: "14번 항목: 피스톤 펌프 분류표에서 고정 실린더형 레이디얼 피스톤 펌프는 가변가능 항목에 포함되지 않습니다."
+            },
+            {
+                id: 14,
+                type: 'mcq',
+                question: "베인펌프의 특징으로 옳지 않은 것은?",
+                correctAnswer: "맥동이 크고 구동소음이 심한 편이다.",
+                wrongAnswers: [
+                    "베인의 마모로 인한 압력저하가 적다.",
+                    "카트리지 교체로 정비가 가능하여 보수가 용이하다.",
+                    "시동토크가 작으므로 급속시동이 가능하다."
+                ],
+                explanation: "15번 항목: 베인펌프는 기어펌프나 피스톤 펌프 대비 맥동이 적고 구동소음이 적은 것이 특징입니다."
+            },
+            {
+                id: 15,
+                type: 'mcq',
+                question: "제어 밸브의 종류와 주요 기능의 연결이 옳지 않은 것은?",
+                correctAnswer: "유량제어 밸브 - 일의 방향 제어",
+                wrongAnswers: [
+                    "압력릴리프 밸브 - 유압시스템 내 압력 제한(Limit 기능)",
+                    "감압 밸브(리듀싱 밸브) - 유압시스템 내 압력 일정 유지(Regulator 기능)",
+                    "일방향 제어밸브 - 역류방지 및 위치제어 기능(논리턴 기능)"
+                ],
+                explanation: "16·17·18번 항목: 유량제어 밸브는 일의 '속도'를 제어하며, 일의 방향을 제어하는 것은 방향제어 밸브입니다."
+            },
+            {
+                id: 16,
+                type: 'mcq',
+                question: "포핏(Poppet)형 밸브의 장단점에 대한 설명으로 옳은 것은?",
+                correctAnswer: "밸브의 밀봉성능이 우수하고 작동유 오염에 강하지만 큰 작동력이 필요하다.",
+                wrongAnswers: [
+                    "구조가 간단하고 제작 비용이 매우 저렴하다.",
+                    "일정량의 누유가 발생하며 드레인 라인이 반드시 필요하다.",
+                    "복합 기능의 밸브 제작이 매우 용이하다."
+                ],
+                explanation: "19번 항목: 포핏형 밸브는 밀봉성능이 우수하고 오염에 강하며 통과저항이 낮지만, 구조가 복잡하고 큰 작동력이 필요하며 고가입니다."
+            },
+            {
+                id: 17,
+                type: 'mcq',
+                question: "슬라이드(Slide)형 밸브에 대한 설명으로 옳지 않은 것은?",
+                correctAnswer: "유체 통과저항이 낮고 누유가 전혀 발생하지 않는다.",
+                wrongAnswers: [
+                    "작은 작동력으로 조작이 가능하다.",
+                    "작동유 오염에 약하고 드레인 라인이 필요하다.",
+                    "방향제어 용도에 주로 사용되며 복합 기능 밸브 제작이 용이하다."
+                ],
+                explanation: "20번 항목: 슬라이드형 밸브는 일정량의 누유가 발생하고 유체 통과저항이 크다는 단점이 있습니다."
+            },
+            {
+                id: 18,
+                type: 'mcq',
+                question: "압력릴리프 밸브와 감압 밸브의 비교 설명으로 옳은 것은?",
+                correctAnswer: "압력릴리프 밸브는 1차 압력(밸브 전단)을 제어하며 설정압 도달 시 개방된다.",
+                wrongAnswers: [
+                    "압력릴리프 밸브는 설정압 이전 개방을 유지하다가 설정압 도달 시 폐쇄된다.",
+                    "감압 밸브는 1차 압력(밸브 전단)을 제어하는 Limit 성격의 밸브이다.",
+                    "감압 밸브는 설정압 이전 폐쇄되어 있다가 설정압 도달 시 개방된다."
+                ],
+                explanation: "21·22번 항목: 압력릴리프 밸브는 1차 압력(전단) 제어로 설정압 이전 폐쇄·도달 시 개방되며, 감압 밸브는 2차 압력(후단) 제어로 설정압 이전 개방·도달 시 폐쇄됩니다."
+            },
+            {
+                id: 19,
+                type: 'mcq',
+                question: "4-3way 방향전환밸브 중 중립위치에서 4개의 연결구가 서로 연결되어 있어 구동기기를 외력으로 작동시킬 수 있는 형식은?",
+                correctAnswer: "오픈 센터형(Open Center)",
+                wrongAnswers: [
+                    "클로즈드 센터형(Closed Center)",
+                    "탠덤 센터형(Tandem Center)",
+                    "플로트 센터형(Float Center)"
+                ],
+                explanation: "23번 항목: 오픈 센터형(Open Center)은 중립위치에서 4개의 연결구가 서로 연결되어 구동기기를 외력으로 작동시킬 수 있습니다."
+            },
+            {
+                id: 20,
+                type: 'mcq',
+                question: "제한적 회전운동을 하는 유압 구동기기(유압요동모터)의 형식과 유압탱크의 부가기능으로 옳게 짝지어진 것은?",
+                correctAnswer: "베인형·피스톤형 / 작동유의 냉각 및 이물질 분리",
+                wrongAnswers: [
+                    "기어형·스크류형 / 작동유의 가열 및 압력 증폭",
+                    "베인형·기어형 / 작동유의 점도 증가 및 공기 혼합",
+                    "피스톤형·기어형 / 작동유의 역류 방지 및 유량 조절"
+                ],
+                explanation: "24·25번 항목: 유압요동모터에는 베인형과 피스톤형이 있으며, 유압탱크는 저장 기능 외에 작동유의 냉각 및 이물질 분리 기능을 수행합니다."
+            }
+        ];
+
+        // 앱 상태 관리 변수
+        let quizQuestions = [];
+        let currentIndex = 0;
+        let userAnswers = []; // 각 문항별 사용자 응답 저장
+        let instantFeedbackMode = true; // true: 즉시 채점, false: 일괄 채점
+        let showOnlyWrong = false;
+
+        // DOM 요소 참조
+        const startScreen = document.getElementById('startScreen');
+        const quizScreen = document.getElementById('quizScreen');
+        const resultScreen = document.getElementById('resultScreen');
+        const progressBar = document.getElementById('progressBar');
+
+        /**
+         * Fisher-Yates 셔플 알고리즘 (완전 무작위 섞기)
+         */
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        /**
+         * 단답형 입력 정규화 (공백 제거 및 소문자 변환)
+         */
+        function normalizeText(str) {
+            return String(str || '')
+                .replace(/\s+/g, '')
+                .toLowerCase()
+                .trim();
+        }
+
+        /**
+         * 토스트 알림 메시지 표시 (alert() 미사용)
+         */
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toastMessage');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        /**
+         * 새로운 랜덤 시험지 생성 (문제 순서 + 객관식 4지선다 보기 순서 모두 셔플)
+         */
+        function prepareShuffledQuiz() {
+            const shuffledQs = shuffleArray(ORIGINAL_QUESTIONS);
+            quizQuestions = shuffledQs.map((q) => {
+                if (q.type === 'mcq') {
+                    const allOptions = [
+                        { text: q.correctAnswer, isCorrect: true },
+                        ...q.wrongAnswers.map((w) => ({ text: w, isCorrect: false }))
+                    ];
+                    const shuffledOptions = shuffleArray(allOptions);
+                    return {
+                        ...q,
+                        options: shuffledOptions
+                    };
+                }
+                return { ...q };
+            });
+
+            userAnswers = new Array(quizQuestions.length).fill(null);
+            currentIndex = 0;
+            showOnlyWrong = false;
+        }
+
+        /**
+         * 퀴즈 시작
+         */
+        function startQuiz() {
+            prepareShuffledQuiz();
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            renderPalette();
+            renderQuestion();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /**
+         * 문항 팔레트 렌더링
+         */
+        function renderPalette() {
+            const grid = document.getElementById('paletteGrid');
+            grid.innerHTML = '';
+
+            let answeredCount = 0;
+            quizQuestions.forEach((q, idx) => {
+                const ans = userAnswers[idx];
+                if (ans !== null) answeredCount++;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = idx + 1;
+
+                let baseClass = 'h-9 rounded-xl text-xs font-bold border transition ';
+                if (idx === currentIndex) {
+                    baseClass += 'ring-2 ring-blue-600 border-blue-600 ';
+                }
+
+                if (ans !== null) {
+                    if (instantFeedbackMode) {
+                        baseClass += ans.isCorrect
+                            ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                            : 'bg-rose-100 text-rose-800 border-rose-300';
+                    } else {
+                        baseClass += 'bg-blue-600 text-white border-blue-600';
+                    }
+                } else {
+                    baseClass += 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100';
+                }
+
+                btn.className = baseClass;
+                btn.addEventListener('click', () => {
+                    currentIndex = idx;
+                    renderQuestion();
+                    renderPalette();
+                });
+                grid.appendChild(btn);
+            });
+
+            document.getElementById('answeredCountBadge').textContent = `${answeredCount}/${quizQuestions.length}`;
+            const progressPercent = Math.round((answeredCount / quizQuestions.length) * 100);
+            progressBar.style.width = `${progressPercent}%`;
+        }
+
+        /**
+         * 현재 문항 화면 렌더링
+         */
+        function renderQuestion() {
+            const q = quizQuestions[currentIndex];
+            const savedAns = userAnswers[currentIndex];
+
+            // 상단 번호 및 배지 업데이트
+            document.getElementById('questionCounter').textContent = `${currentIndex + 1} / ${quizQuestions.length}`;
+            document.getElementById('qNumDisplay').textContent = String(currentIndex + 1).padStart(2, '0');
+
+            const typeBadge = document.getElementById('questionTypeBadge');
+            if (q.type === 'short') {
+                typeBadge.textContent = '단답형 주관식';
+                typeBadge.className = 'px-2.5 py-0.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200';
+            } else {
+                typeBadge.textContent = '객관식 4지선다';
+                typeBadge.className = 'px-2.5 py-0.5 rounded-lg text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200';
+            }
+
+            document.getElementById('questionText').textContent = q.question;
+
+            const mcqContainer = document.getElementById('mcqContainer');
+            const shortContainer = document.getElementById('shortAnswerContainer');
+            const feedbackBox = document.getElementById('instantFeedbackBox');
+
+            feedbackBox.classList.add('hidden');
+
+            if (q.type === 'mcq') {
+                mcqContainer.classList.remove('hidden');
+                shortContainer.classList.add('hidden');
+                mcqContainer.innerHTML = '';
+
+                const labels = ['①', '②', '③', '④'];
+                q.options.forEach((opt, optIdx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+
+                    let btnStyle = 'choice-btn w-full text-left p-4 rounded-2xl border-2 flex items-start gap-3 text-sm sm:text-base font-medium leading-snug ';
+
+                    if (savedAns !== null) {
+                        if (instantFeedbackMode) {
+                            // 즉시 채점 모드일 때 정답/오답 색상 표시
+                            if (opt.isCorrect) {
+                                btnStyle += 'border-emerald-500 bg-emerald-50 text-emerald-950 font-bold';
+                            } else if (savedAns.selectedIndex === optIdx && !opt.isCorrect) {
+                                btnStyle += 'border-rose-500 bg-rose-50 text-rose-950 font-bold';
+                            } else {
+                                btnStyle += 'border-slate-200 bg-slate-50/60 text-slate-400';
+                            }
+                        } else {
+                            // 일괄 채점 모드일 때 선택 표시만
+                            if (savedAns.selectedIndex === optIdx) {
+                                btnStyle += 'border-blue-600 bg-blue-50 text-blue-950 font-bold';
+                            } else {
+                                btnStyle += 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700';
+                            }
+                        }
+                    } else {
+                        btnStyle += 'border-slate-200 bg-white hover:border-blue-400 hover:bg-blue-50/30 text-slate-800';
+                    }
+
+                    btn.className = btnStyle;
+
+                    const numSpan = document.createElement('span');
+                    numSpan.className = 'font-extrabold shrink-0 mt-0.5';
+                    numSpan.textContent = labels[optIdx];
+
+                    const textSpan = document.createElement('span');
+                    textSpan.className = 'break-keep';
+                    textSpan.textContent = opt.text;
+
+                    btn.appendChild(numSpan);
+                    btn.appendChild(textSpan);
+
+                    btn.addEventListener('click', () => {
+                        // 즉시 채점 모드에서 이미 답한 경우 잠금
+                        if (instantFeedbackMode && userAnswers[currentIndex] !== null) return;
+
+                        userAnswers[currentIndex] = {
+                            selectedIndex: optIdx,
+                            selectedText: opt.text,
+                            isCorrect: opt.isCorrect
+                        };
+                        renderQuestion();
+                        renderPalette();
+                    });
+
+                    mcqContainer.appendChild(btn);
+                });
+
+                if (savedAns !== null && instantFeedbackMode) {
+                    showInstantFeedback(savedAns.isCorrect, q.correctAnswer, q.explanation);
+                }
+
+            } else {
+                // 단답형 렌더링
+                mcqContainer.classList.add('hidden');
+                shortContainer.classList.remove('hidden');
+
+                const inputEl = document.getElementById('shortAnswerInput');
+                const submitBtn = document.getElementById('submitShortAnswerBtn');
+
+                if (savedAns !== null) {
+                    inputEl.value = savedAns.rawInput;
+                    if (instantFeedbackMode) {
+                        inputEl.disabled = true;
+                        submitBtn.disabled = true;
+                        submitBtn.classList.add('opacity-50', 'pointer-events-none');
+                        showInstantFeedback(savedAns.isCorrect, q.displayAnswer, q.explanation);
+                    } else {
+                        inputEl.disabled = false;
+                        submitBtn.disabled = false;
+                        submitBtn.classList.remove('opacity-50', 'pointer-events-none');
+                        submitBtn.textContent = '답안 수정 저장';
+                    }
+                } else {
+                    inputEl.value = '';
+                    inputEl.disabled = false;
+                    submitBtn.disabled = false;
+                    submitBtn.classList.remove('opacity-50', 'pointer-events-none');
+                    submitBtn.textContent = instantFeedbackMode ? '정답 확인' : '답안 저장';
+                }
+            }
+
+            // 이전 / 다음 / 제출 버튼 상태 업데이트
+            document.getElementById('prevBtn').disabled = currentIndex === 0;
+
+            const isLast = currentIndex === quizQuestions.length - 1;
+            const nextBtn = document.getElementById('nextBtn');
+            const finishBtn = document.getElementById('finishQuizBtn');
+
+            if (isLast) {
+                nextBtn.classList.add('hidden');
+                finishBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                // 모든 문제를 다 풀었으면 마지막이 아니어도 제출 버튼 표시
+                const allAnswered = userAnswers.every((a) => a !== null);
+                if (allAnswered) {
+                    finishBtn.classList.remove('hidden');
+                } else {
+                    finishBtn.classList.add('hidden');
+                }
+            }
+        }
+
+        /**
+         * 즉시 채점 피드백 박스 표시
+         */
+        function showInstantFeedback(isCorrect, correctAnswerText, explanation) {
+            const box = document.getElementById('instantFeedbackBox');
+            const title = document.getElementById('feedbackTitle');
+            const ansEl = document.getElementById('feedbackCorrectAnswer');
+            const expEl = document.getElementById('feedbackExplanation');
+
+            box.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-rose-50', 'border-rose-200', 'text-rose-900');
+
+            if (isCorrect) {
+                box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+                title.innerHTML = '<span>✅ 정답입니다!</span>';
+                ansEl.classList.add('hidden');
+            } else {
+                box.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+                title.innerHTML = '<span>❌ 오답입니다.</span>';
+                ansEl.classList.remove('hidden');
+                ansEl.textContent = `정답: ${correctAnswerText}`;
+            }
+
+            expEl.textContent = explanation;
+        }
+
+        /**
+         * 단답형 답안 제출 처리
+         */
+        function handleShortAnswerSubmit() {
+            const q = quizQuestions[currentIndex];
+            const inputEl = document.getElementById('shortAnswerInput');
+            const rawVal = inputEl.value.trim();
+
+            if (!rawVal) {
+                showToast('정답을 입력해 주세요.');
+                inputEl.focus();
+                return;
+            }
+
+            const normalizedUser = normalizeText(rawVal);
+            const isCorrect = q.acceptedAnswers.some((acc) => normalizeText(acc) === normalizedUser);
+
+            userAnswers[currentIndex] = {
+                rawInput: rawVal,
+                isCorrect: isCorrect
+            };
+
+            renderQuestion();
+            renderPalette();
+            if (!instantFeedbackMode) {
+                showToast('단답형 답안이 저장되었습니다.');
+            }
+        }
+
+        /**
+         * 최종 결과 화면 렌더링
+         */
+        function showResults() {
+            const unansweredCount = userAnswers.filter((a) => a === null).length;
+            if (unansweredCount > 0) {
+                showToast(`아직 풀지 않은 문제가 ${unansweredCount}문항 있습니다. (문항 목록에서 확인 가능)`);
+                // 첫 번째 미응답 문항으로 이동
+                const firstUnanswered = userAnswers.findIndex((a) => a === null);
+                if (firstUnanswered !== -1) {
+                    currentIndex = firstUnanswered;
+                    renderQuestion();
+                    renderPalette();
+                }
+                return;
+            }
+
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            progressBar.style.width = '100%';
+
+            const correctCount = userAnswers.filter((a) => a && a.isCorrect).length;
+            const score = correctCount * 5; // 20문항 × 5점 = 100점
+
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('scoreSummaryText').textContent = `총 ${quizQuestions.length}문항 중 ${correctCount}문항 정답 (오답 ${quizQuestions.length - correctCount}문항)`;
+
+            renderReviewList();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /**
+         * 결과 화면 해설 목록 렌더링
+         */
+        function renderReviewList() {
+            const listEl = document.getElementById('reviewList');
+            const titleEl = document.getElementById('reviewSectionTitle');
+            const filterBtn = document.getElementById('filterWrongBtn');
+
+            listEl.innerHTML = '';
+
+            const itemsToShow = quizQuestions
+                .map((q, idx) => ({ q, idx, ans: userAnswers[idx] }))
+                .filter((item) => (!showOnlyWrong ? true : !item.ans.isCorrect));
+
+            if (showOnlyWrong) {
+                titleEl.textContent = `틀린 문제 집중 복습 (${itemsToShow.length}문항)`;
+                filterBtn.textContent = '전체 문항 보기';
+            } else {
+                titleEl.textContent = `전체 문항 해설 (${quizQuestions.length}문항)`;
+                filterBtn.textContent = '틀린 문제만 보기';
+            }
+
+            if (itemsToShow.length === 0) {
+                listEl.innerHTML = `
+                    <div class="bg-white rounded-3xl p-8 text-center border border-slate-200 text-slate-600 font-bold">
+                        🎉 틀린 문제가 없습니다! 만점을 축하합니다!
+                    </div>
+                `;
+                return;
+            }
+
+            itemsToShow.forEach(({ q, idx, ans }) => {
+                const isCorrect = ans && ans.isCorrect;
+                const card = document.createElement('div');
+                card.className = `bg-white rounded-3xl p-5 sm:p-6 border-2 ${isCorrect ? 'border-slate-200' : 'border-rose-200'} shadow-sm`;
+
+                const userAnsDisplay = q.type === 'mcq' ? ans.selectedText : ans.rawInput;
+                const correctAnsDisplay = q.type === 'mcq' ? q.correctAnswer : q.displayAnswer;
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-extrabold text-slate-800">${idx + 1}번</span>
+                            <span class="px-2 py-0.5 rounded-md text-xs font-bold ${q.type === 'short' ? 'bg-amber-50 text-amber-800' : 'bg-slate-100 text-slate-600'}">
+                                ${q.type === 'short' ? '단답형' : '객관식'}
+                            </span>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-xl text-xs font-extrabold ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                            ${isCorrect ? '정답' : '오답'}
+                        </span>
+                    </div>
+                    <p class="text-sm sm:text-base font-bold text-slate-900 mb-4 leading-snug break-keep">${q.question}</p>
+                    <div class="space-y-1.5 text-xs sm:text-sm bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 mb-3">
+                        <div class="${isCorrect ? 'text-emerald-700 font-bold' : 'text-rose-700 font-bold'}">
+                            내 답안: ${escapeHtml(userAnsDisplay)}
+                        </div>
+                        ${!isCorrect ? `<div class="text-emerald-700 font-bold">정답: ${escapeHtml(correctAnsDisplay)}</div>` : ''}
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed bg-blue-50/60 p-3.5 rounded-2xl border border-blue-100">
+                        <strong class="text-blue-900">해설:</strong> ${escapeHtml(q.explanation)}
+                    </p>
+                `;
+                listEl.appendChild(card);
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        /**
+         * 현재 단일 HTML 파일을 로컬로 다운로드 (웹 호스팅 배포용)
+         */
+        function downloadStandaloneHtml() {
+            try {
+                const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = '공유압_기말고사_모의고사.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('HTML 파일이 저장되었습니다. Netlify Drop 등에 올리면 링크가 생성됩니다.');
+            } catch (err) {
+                showToast('파일 저장 중 오류가 발생했습니다.');
+            }
+        }
+
+        // 이벤트 리스너 바인딩
+        document.getElementById('modeInstantBtn').addEventListener('click', () => {
+            instantFeedbackMode = true;
+            document.getElementById('modeInstantBtn').className = 'p-3 rounded-xl border-2 border-blue-600 bg-blue-50/80 text-blue-900 font-bold text-xs sm:text-sm text-center transition';
+            document.getElementById('modeEndBtn').className = 'p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-100 font-bold text-xs sm:text-sm text-center transition';
+        });
+
+        document.getElementById('modeEndBtn').addEventListener('click', () => {
+            instantFeedbackMode = false;
+            document.getElementById('modeEndBtn').className = 'p-3 rounded-xl border-2 border-blue-600 bg-blue-50/80 text-blue-900 font-bold text-xs sm:text-sm text-center transition';
+            document.getElementById('modeInstantBtn').className = 'p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-100 font-bold text-xs sm:text-sm text-center transition';
+        });
+
+        document.getElementById('startQuizBtn').addEventListener('click', startQuiz);
+        document.getElementById('headerRestartBtn').addEventListener('click', () => {
+            startQuiz();
+            showToast('문제와 객관식 보기가 새롭게 랜덤 섞기 되었습니다.');
+        });
+        document.getElementById('resultRestartBtn').addEventListener('click', () => {
+            startQuiz();
+            showToast('문제와 객관식 보기가 새롭게 랜덤 섞기 되었습니다.');
+        });
+
+        document.getElementById('togglePaletteBtn').addEventListener('click', () => {
+            document.getElementById('questionPalette').classList.toggle('hidden');
+        });
+
+        document.getElementById('submitShortAnswerBtn').addEventListener('click', handleShortAnswerSubmit);
+        document.getElementById('shortAnswerInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                handleShortAnswerSubmit();
+            }
+        });
+
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+                renderPalette();
+            }
+        });
+
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            if (currentIndex < quizQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+                renderPalette();
+            }
+        });
+
+        document.getElementById('finishQuizBtn').addEventListener('click', showResults);
+
+        document.getElementById('filterWrongBtn').addEventListener('click', () => {
+            showOnlyWrong = !showOnlyWrong;
+            renderReviewList();
+        });
+
+        document.getElementById('downloadHtmlBtn').addEventListener('click', downloadStandaloneHtml);
+    </script>
+</body>
+</html>
